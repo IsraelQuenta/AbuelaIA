@@ -2,9 +2,9 @@ name: AbuelaAI - Auditoría CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, desarrollo ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, desarrollo ]
 
 jobs:
   verificar-proyecto:
