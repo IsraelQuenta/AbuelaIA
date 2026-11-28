@@ -1,4 +1,4 @@
-import { Transaction } from "@solana/web3.js";
+import { Transaction, type Connection } from "@solana/web3.js";
 import { connection } from "./connection";
 
 export interface ResultadoFirmaEnvio {
@@ -10,9 +10,7 @@ export async function firmarYEnviar(
   serializedTransactionBase64: string,
   sendTransaction: (
     transaction: Transaction,
-    connection: typeof import("@solana/web3.js").Connection extends never
-      ? never
-      : any
+    connection: Connection
   ) => Promise<string>
 ): Promise<ResultadoFirmaEnvio> {
   const binary = atob(serializedTransactionBase64);

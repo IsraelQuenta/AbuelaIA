@@ -4,44 +4,40 @@ Banca por voz accesible y segura en Solana Devnet para adultos mayores.
 
 ## Problema y Solución
 
-La brecha digital financiera en adultos mayores se resuelve con comandos en lenguaje natural: la abuela dicta el envío, el asistente **lee siempre el resumen en voz alta antes de continuar** y aplica límites de seguridad anti-errores (`TOPE_MAXIMO_SOL = 0.5`) para frenar montos peligrosos. La intención final debe pasar por confirmación y firma en Phantom Devnet antes de existir en la blockchain.
+La brecha digital financiera en adultos mayores se resuelve con comandos en lenguaje natural: la abuela graba su petición, el asistente muestra y sintetiza el **resumen previo en voz alta** y aplica límites anti-errores (`TOPE_MAXIMO_SOL = 0.5`) antes de permitir una firma. Solo después de la confirmación explícita se prepara, firma y envía la transacción a Solana Devnet.
 
 ## Arquitectura y Flujo del Sistema
 
-Estado real en `desarrollo` (lo que ya está en el repo):
+Estado real en `desarrollo` (componentes y endpoints que existen hoy):
 
 ```text
-  Navegador
-  ├── src/app/layout.tsx  -> WalletProvider.tsx  -> Phantom Wallet (Devnet)
-  └── src/app/page.tsx    -> WalletConnection.tsx (conectar / desconectar)
-                                  ▲
-                                  │  Falta: UI de micrófono / botón "Escuchar"
-
-  Integración pendiente en la UI:  POST /api/voice  (única ruta API implementada)
-      ├── audio (File)  -> ElevenLabs STT (scribe_v1, spa) -> transcripción
-      ├── transcripción -> src/lib/voice/prompt.ts
-      │                    ├── buscarContactoPorNombre()  (CONTACTOS_PRUEBA)
-      │                    ├── TOPE_MAXIMO_SOL = 0.5       (límite anti-errores)
-      │                    └── textoLecturaPrevia         (resumen / cancelar / bloqueo)
-      └── textoLecturaPrevia -> ElevenLabs TTS (eleven_multilingual_v2) -> audioBase64
+  Navegador — src/app/page.tsx
+  ├── layout.tsx -> WalletProvider.tsx -> Phantom Wallet (Devnet)
+  ├── WalletConnection.tsx ....... conectar / desconectar wallet
+  └── VoiceRecorder.tsx .......... micrófono, estados y comprobante
+        │
+        ├── MediaRecorder -> POST /api/voice   (ÚNICA ruta en src/app/api/)
+        │      ├── audio -> ElevenLabs STT (scribe_v1, spa) -> transcripción
+        │      ├── transcripción -> src/lib/voice/prompt.ts
+        │      │      ├── buscarContactoPorNombre()  (CONTACTOS_PRUEBA)
+        │      │      ├── TOPE_MAXIMO_SOL = 0.5
+        │      │      └── textoLecturaPrevia (resumen / cancelar / bloqueo)
+        │      └── textoLecturaPrevia -> ElevenLabs TTS -> audioBase64
+        │
+        ├── ConfirmTransaction.tsx
+        │      ├── prepararTransaccion() -> MOCK LOCAL
+        │      │      (USAR_BACKEND_PREPARE_TX = false; /api/prepare-tx NO existe)
+        │      └── firmarYEnviar() -> Phantom sendTransaction()
+        │             -> connection.confirmTransaction(signature, "confirmed")
+        │
+        └── TransactionReceipt.tsx
+               -> https://explorer.solana.com/tx/<firma>?cluster=devnet
 
   DevOps: node scripts/check-devnet.mjs
-      -> getBalance (RPC JSON) -> https://api.devnet.solana.com
+        -> getBalance (RPC JSON) -> https://api.devnet.solana.com
 ```
 
-Flujo objetivo del producto (pendiente de implementar en el repo):
-
-```text
-  Voz de la abuela
-      -> /api/voice (STT/TTS + lectura previa)
-      -> confirmación por voz
-      -> /api/validate + /api/prepare-tx  [PENDIENTE]
-      -> firma en Phantom Devnet          [PENDIENTE: hoy solo se conecta la wallet]
-      -> /api/tx-status                    [PENDIENTE]
-      -> comprobante en explorer.solana.com [PENDIENTE]
-```
-
-Hoy **no existen** `/api/validate`, `/api/prepare-tx` ni `/api/tx-status`; el anterior bloque es el contrato de integración acordado para el demo, no código ya fusionado.
+No hay rutas `/api/validate`, `/api/prepare-tx` ni `/api/tx-status`: la transacción se construye en el cliente con `SystemProgram.transfer` y la validación del tope vive en `prompt.ts` y en `ConfirmTransaction.tsx`. El `audioBase64` se devuelve desde `/api/voice`, pero hoy el componente muestra el resumen en texto; la reproducción automática aún no está cableada.
 
 ## Stack Tecnológico
 
@@ -56,7 +52,7 @@ Versiones exactas declaradas en `package.json`:
 | Scripts npm | `dev` (`next dev`), `build` (`next build`), `start` (`next start`), `lint` (`eslint`) |
 | CI | GitHub Actions, Node.js 22, `npm ci` + `npm run lint` + `npm run build`, job `verificar-proyecto` |
 
-ElevenLabs no es una dependencia npm: se consume vía HTTPS desde `src/app/api/voice/route.ts`.
+ElevenLabs se consume por HTTPS desde `src/app/api/voice/route.ts`; no es dependencia npm.
 
 ## Instalación y Ejecución Local
 
@@ -68,40 +64,40 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Contenido de `.env.local` con las variables que realmente lee el código:
+`.env.example` contiene exactamente las variables que lee `src/`, con valores seguros:
 
 ```env
-ELEVENLABS_API_KEY=
-ELEVENLABS_VOICE_ID=
 NEXT_PUBLIC_SOLANA_RPC_URL=https://api.devnet.solana.com
 NEXT_PUBLIC_MAX_SOL_LIMIT=0.5
+ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
+ELEVENLABS_VOICE_ID=your_elevenlabs_voice_id_here
 ```
 
-- `ELEVENLABS_API_KEY` y `ELEVENLABS_VOICE_ID` se usan **solo en servidor**, dentro de `/api/voice`; nunca con prefijo `NEXT_PUBLIC_`.
-- `NEXT_PUBLIC_SOLANA_RPC_URL` y `NEXT_PUBLIC_MAX_SOL_LIMIT` tienen los valores por defecto mostrados.
-- El CI también define `NEXT_PUBLIC_SOLANA_NETWORK=devnet`, pero hoy ningún archivo lo consume.
-- **Nota de auditoría:** `.env.example` aún no está presente en `desarrollo`; mientras se incorpora, crea `.env.local` con el bloque anterior. Nunca hagas commit de `.env*` ni de frases semilla.
+- `ELEVENLABS_API_KEY` y `ELEVENLABS_VOICE_ID` son **solo servidor**: se usan en `/api/voice` y nunca llevan prefijo `NEXT_PUBLIC_`.
+- `NEXT_PUBLIC_SOLANA_RPC_URL` y `NEXT_PUBLIC_MAX_SOL_LIMIT` son públicas y tienen los valores por defecto mostrados.
+- El CI también define `NEXT_PUBLIC_SOLANA_NETWORK=devnet`; hoy ningún archivo de `src/` la consume.
+- Nunca subas `.env.local`, frases semilla ni claves reales. `.env.example` está permitido explícitamente en `.gitignore`.
 
-Abre `http://localhost:3000`: verás el panel `Billetera Solana` y el botón de Phantom. Para probar la voz sin UI, envía `multipart/form-data` a `POST /api/voice` con `audio` (archivo) o `transcript` (texto).
+Abre `http://localhost:3000`: conecta Phantom en el panel `Billetera Solana` y usa `🎤 Comenzar a grabar` en el asistente de voz.
 
 ## Guía de Pruebas en Devnet
 
 - Contactos precargados en `src/lib/solana/contacts.ts`:
   - **Hijo Juan** — alias `juan`, `hijo`, `hijo juan` — `F4v2cAK6rHFAe1o8SrvERnrc6c7VkQLdQD5MSPy3jhaw`
   - **Farmacia San Juan** — alias `farmacia`, `san juan`, `medicinas` — `94WJz8SywD5hHXKKx2ks6K6fh9ynX3ERuWTEdoC4Gwer`
-- Tope de gasto: `0.5 SOL` por operación. Si el monto es mayor, `textoLecturaPrevia` bloquea la operación por seguridad.
+- Tope: `0.5 SOL` por operación. Si el monto es mayor, `textoLecturaPrevia` avisa y `ConfirmTransaction` deshabilita `Confirmar`.
 - Salud del RPC y saldos (Abuela + contactos) desde la raíz del proyecto:
 
 ```bash
 node scripts/check-devnet.mjs
 ```
 
-El script usa `fetch` nativo contra `https://api.devnet.solana.com` (`getBalance`) y termina con `exit code 1` si alguna consulta falla. Para la matriz completa, ver `docs/QA_MATRIX.md`; para el guion del demo, `docs/VIDEO_SCRIPT.md`.
+El script usa `fetch` nativo contra `https://api.devnet.solana.com` (`getBalance`) y termina con `exit code 1` si falla alguna consulta. Matriz completa en `docs/QA_MATRIX.md` y guion del demo en `docs/VIDEO_SCRIPT.md`.
 
 ## Capturas de Pantalla
 
-Espacio reservado: agregar aquí las capturas del panel de wallet, el resumen leído en voz alta y el comprobante en `explorer.solana.com`.
+Espacio reservado: panel de wallet, resumen leído en voz alta, modal de confirmación y comprobante en `explorer.solana.com`.
 
 ## Video Demo (< 3 min)
 
-Espacio reservado: link al video de 2:40 minutos; guion en `docs/VIDEO_SCRIPT.md`.
+Espacio reservado: link al video de 2:30 minutos; guion en `docs/VIDEO_SCRIPT.md`.
