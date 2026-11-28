@@ -27,7 +27,7 @@ interface RespuestaPrepareTxBackend {
 }
 
 // Ponlo en `true` cuando /api/prepare-tx esté mergeado y listo en el proyecto
-const USAR_BACKEND_PREPARE_TX = false;
+const USAR_BACKEND_PREPARE_TX = true;
 
 function base64ToUint8(base64: string): Uint8Array {
   const binary = atob(base64);

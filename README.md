@@ -16,7 +16,7 @@ Estado real en `desarrollo` (componentes y endpoints que existen hoy):
   ├── WalletConnection.tsx ....... conectar / desconectar wallet
   └── VoiceRecorder.tsx .......... micrófono, estados y comprobante
         │
-        ├── MediaRecorder -> POST /api/voice   (ÚNICA ruta en src/app/api/)
+        ├── MediaRecorder -> POST /api/voice
         │      ├── audio -> ElevenLabs STT (scribe_v1, spa) -> transcripción
         │      ├── transcripción -> src/lib/voice/prompt.ts
         │      │      ├── buscarContactoPorNombre()  (CONTACTOS_PRUEBA)
@@ -25,10 +25,13 @@ Estado real en `desarrollo` (componentes y endpoints que existen hoy):
         │      └── textoLecturaPrevia -> ElevenLabs TTS -> audioBase64
         │
         ├── ConfirmTransaction.tsx
-        │      ├── prepararTransaccion() -> MOCK LOCAL
-        │      │      (USAR_BACKEND_PREPARE_TX = false; /api/prepare-tx NO existe)
+        │      ├── prepararTransaccion() -> POST /api/prepare-tx
+        │      │      (USAR_BACKEND_PREPARE_TX = true; valida contacto, saldo y tope)
         │      └── firmarYEnviar() -> Phantom sendTransaction()
         │             -> connection.confirmTransaction(signature, "confirmed")
+        │
+        ├── GET /api/tx-status (disponible; aún no consumido por la UI)
+        │      -> getSignatureStatus() -> confirmed / pending + explorerUrl
         │
         └── TransactionReceipt.tsx
                -> https://explorer.solana.com/tx/<firma>?cluster=devnet
@@ -37,7 +40,7 @@ Estado real en `desarrollo` (componentes y endpoints que existen hoy):
         -> getBalance (RPC JSON) -> https://api.devnet.solana.com
 ```
 
-No hay rutas `/api/validate`, `/api/prepare-tx` ni `/api/tx-status`: la transacción se construye en el cliente con `SystemProgram.transfer` y la validación del tope vive en `prompt.ts` y en `ConfirmTransaction.tsx`. El `audioBase64` se devuelve desde `/api/voice`, pero hoy el componente muestra el resumen en texto; la reproducción automática aún no está cableada.
+Rutas presentes en `src/app/api/`: `/api/voice`, `/api/prepare-tx` y `/api/tx-status` (no hay `/api/validate`). El flujo usa `/api/prepare-tx` con `USAR_BACKEND_PREPARE_TX = true` en `prepararTransaccion.ts`: el servidor valida contacto, saldo y tope antes de devolver la transacción serializada. `/api/tx-status` está disponible para verificación adicional aunque hoy la UI confirma con `connection.confirmTransaction`. El `audioBase64` se devuelve desde `/api/voice`, pero hoy el componente muestra el resumen en texto; la reproducción automática aún no está cableada.
 
 ## Stack Tecnológico
 
