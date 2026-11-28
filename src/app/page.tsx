@@ -1,4 +1,5 @@
 import WalletConnection from "@/components/wallet/WalletConnection";
+import VoiceRecorder from "@/components/voice/VoiceRecorder";
 
 export default function Home() {
   return (
@@ -15,6 +16,10 @@ export default function Home() {
 
         <div className="w-full">
           <WalletConnection />
+        </div>
+
+        <div className="w-full">
+          <VoiceRecorder />
         </div>
       </main>
     </div>
