@@ -1,0 +1,34 @@
+name: AbuelaAI - Auditoría CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  verificar-proyecto:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar el código del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Preparar entorno Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 3. Instalación limpia de dependencias
+        run: npm ci
+
+      - name: 4. Revisar calidad y sintaxis (Linter)
+        run: npm run lint
+
+      - name: 5. Probar compilación de producción (Build)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SOLANA_NETWORK: devnet
+          NEXT_PUBLIC_SOLANA_RPC_URL: https://api.devnet.solana.com
+          NEXT_PUBLIC_MAX_SOL_LIMIT: "0.5"

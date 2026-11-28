@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Seguridad de la AbuelaIA - nunca subir secretos a GitHub
+
+.env
+.env*.local
+*.pem
+*-keypair.json
+wallet.json
