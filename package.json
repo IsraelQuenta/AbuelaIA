@@ -19,6 +19,7 @@
     "@solana/wallet-adapter-react-ui": "^0.9.40",
     "@solana/wallet-adapter-wallets": "^0.19.40",
     "@solana/web3.js": "^1.99.0",
+    "lucide-react": "^1.83.0",
     "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -32,5 +33,18 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "allowScripts": {
+    "@stellar/stellar-sdk": true,
+    "protobufjs": true,
+    "blake-hash": true,
+    "bufferutil": true,
+    "tiny-secp256k1": true,
+    "usb": true,
+    "utf-8-validate": true
   }
 }

@@ -1,26 +1,199 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #c8d2da;          /* Fondo azul-grisáceo pastel desaturado */
+  --foreground: #1e2d3a;
+  --surface: #bcc8d2;
+  --surface-elevated: #d6dfe6;
+  --glass-surface: rgba(232, 239, 245, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --sidebar-bg: #2c4152;
+  --sidebar-surface: #385166;
+  --sidebar-text: #f1f6fa;
+  --border-soft: rgba(255, 255, 255, 0.65);
+
+  --accent-primary: #527c8e;      /* Azul calmado principal */
+  --accent-secondary: #689e96;    /* Verde menta suave */
+  --accent-lavender: #8782ab;     /* Lavanda apagada */
+  --accent-sage: #5b9182;         /* Confirmar / menta profundo */
+  --accent-coral: #c86d5d;        /* Coral suave para destacar acción */
+  --accent-alert: #b55b52;        /* Cancelar / alerta suave */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-glass-surface: var(--glass-surface);
+  --color-glass-border: var(--glass-border);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-surface: var(--sidebar-surface);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-border-soft: var(--border-soft);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-lavender: var(--accent-lavender);
+  --color-accent-sage: var(--accent-sage);
+  --color-accent-coral: var(--accent-coral);
+  --color-accent-alert: var(--accent-alert);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --animate-listen-ripple: listen-ripple 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  --animate-listen-core: listen-core 1.35s ease-in-out infinite;
+  --animate-wave-bar: wave-bar 0.85s ease-in-out infinite;
+  --animate-clay-float: clay-float 4.8s ease-in-out infinite;
+  --animate-card-reveal: card-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #23313d;
+    --foreground: #eef4f8;
+    --surface: #2b3c4b;
+    --surface-elevated: #344859;
+    --glass-surface: rgba(45, 62, 77, 0.56);
+    --glass-border: rgba(238, 244, 248, 0.2);
+    --sidebar-bg: #1b2732;
+    --sidebar-surface: #253544;
+    --sidebar-text: #f1f6fa;
+    --border-soft: rgba(238, 244, 248, 0.16);
+    --accent-primary: #6b99ad;
+    --accent-secondary: #7ab5ac;
+    --accent-lavender: #9f9ac4;
+    --accent-sage: #6da898;
+    --accent-coral: #dc8272;
+    --accent-alert: #cf7268;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
+  background: radial-gradient(circle at top left, var(--surface-elevated), var(--background) 62%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Superficie neumórfica acolchada */
+.neu-card {
+  background: linear-gradient(145deg, var(--surface-elevated), var(--surface));
+  border: 1px solid var(--border-soft);
+  box-shadow:
+    9px 9px 20px rgba(27, 42, 55, 0.16),
+    -8px -8px 18px rgba(255, 255, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.neu-card:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 48%, transparent);
+}
+
+/* Tarjeta especial en Glassmorphism (cristal esmerilado) */
+.glass-banner {
+  background: linear-gradient(
+    135deg,
+    var(--glass-surface),
+    color-mix(in srgb, var(--accent-lavender) 18%, var(--glass-surface))
+  );
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    10px 10px 24px rgba(27, 42, 55, 0.16),
+    -6px -6px 16px rgba(255, 255, 255, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+
+/* Volumen tipo 3D Claymorphism para botones y badges clave */
+.clay-pill {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 8px 16px rgba(27, 42, 55, 0.18),
+    inset 0 3px 6px rgba(255, 255, 255, 0.35),
+    inset 0 -4px 8px rgba(18, 29, 39, 0.22);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.clay-pill:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    0 3px 8px rgba(27, 42, 55, 0.16),
+    inset 0 2px 5px rgba(18, 29, 39, 0.25);
+}
+
+.sidebar-neu {
+  background: linear-gradient(180deg, var(--sidebar-bg), #213240);
+  color: var(--sidebar-text);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    9px 9px 22px rgba(20, 32, 42, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+@keyframes listen-ripple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.72);
+  }
+}
+
+@keyframes listen-core {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes wave-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes clay-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
