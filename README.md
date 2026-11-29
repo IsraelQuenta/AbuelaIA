@@ -99,7 +99,17 @@ El script usa `fetch` nativo contra `https://api.devnet.solana.com` (`getBalance
 
 ## Capturas de Pantalla
 
-Espacio reservado: panel de wallet, resumen leído en voz alta, modal de confirmación y comprobante en `explorer.solana.com`.
+![Resumen de confirmación antes de firmar](docs/screenshots/01-confirmacion.png)
+
+*Resumen de la transacción mostrado antes de confirmar con Phantom.*
+
+![Comprobante de transacción en Solana Devnet](docs/screenshots/02-comprobante-devnet.png)
+
+*Envío de 0.1 SOL a Hijo Juan confirmado en Devnet (Tx: `5FVhiJ...U6geB1`).*
+
+![Bloqueo por límite de 0.5 SOL](docs/screenshots/03-bloqueo-limite.png)
+
+*Intento de 5 SOL a Farmacia San Juan bloqueado; `Confirmar` queda deshabilitado.*
 
 ## Video Demo (< 3 min)
 
